@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b10">
+<meta name="description" content="TITAN TRADING - Hybrid trading analysis prototype">
+<link rel="manifest" href="manifest.webmanifest">
+<title>TITAN TRADING</title>
+<style>
+:root{--bg:#090b10;--panel:#11151d;--panel2:#171d27;--line:#29313d;--gold:#d8ad4c;--gold2:#f0d48b;--text:#f2f3f5;--muted:#9aa4b2;--green:#32c48d;--red:#ff6675;--blue:#69a9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#252013 0,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:18px 16px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#090b10ed;backdrop-filter:blur(12px);z-index:5}
+.brand{font-weight:900;letter-spacing:1.5px;color:var(--gold);font-size:20px}.sub{font-size:10px;color:var(--muted);letter-spacing:1.4px}.status{font-size:10px;color:#f0d48b;border:1px solid #6b5425;border-radius:20px;padding:6px 9px;background:#302512}
+main{max-width:980px;margin:auto;padding:14px 14px 92px}.notice{border:1px solid #6b5425;background:#211b0e;color:#f2d89a;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.7;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:11px}.price{font-size:30px;font-weight:800;letter-spacing:.3px}.positive{color:var(--green)}.negative{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:linear-gradient(145deg,#151b24,#10141b);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;min-width:0}.card h3{margin:0 0 12px;font-size:13px;color:#e6c779}.metric{font-size:20px;font-weight:750;margin-top:6px}.label{font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow:auto;padding:8px 0 12px}.tab{border:1px solid var(--line);color:var(--muted);background:#10141b;padding:9px 13px;border-radius:10px;white-space:nowrap;font-size:12px}.tab.active{border-color:var(--gold);color:var(--gold2);background:#2b2314}
+section.page{display:none}section.page.active{display:block}
+.chartwrap{height:250px;position:relative;background:#0c1118;border:1px solid #252e39;border-radius:12px;overflow:hidden}canvas{width:100%;height:100%;display:block}
+.signal{border-radius:13px;padding:13px;text-align:center;border:1px solid var(--line);background:#10151d}.signal strong{font-size:24px;letter-spacing:1px}.signal.buy{border-color:#1d6b51;background:#0d241d}.signal.sell{border-color:#78343c;background:#291419}.signal.wait{border-color:#6b5425;background:#241e11}
+.engine{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #252d38;font-size:12px}.engine:last-child{border:0}.pill{font-size:10px;padding:4px 8px;border-radius:20px;background:#222b37;color:#c5cfdb}.pill.good{color:#8ce4bd;background:#123328}.pill.bad{color:#ff9da7;background:#3a1c23}
+button,input,select{font:inherit}button.primary{border:0;border-radius:11px;padding:12px 14px;background:linear-gradient(100deg,#b9892e,#e5c46e);color:#17130a;font-weight:800;width:100%;cursor:pointer}button.secondary{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#1a202a;color:var(--text);cursor:pointer}
+input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0b1017;color:var(--text);margin:6px 0 12px}
+.field{font-size:11px;color:var(--muted)}.trade{padding:11px 0;border-bottom:1px solid var(--line);font-size:12px}.trade:last-child{border:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0c1017f2;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:8;backdrop-filter:blur(12px)}
+nav button{background:none;border:0;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:52px}nav button b{font-size:18px;font-weight:500}nav button.active{color:var(--gold2)}
+.footer{text-align:center;color:#687382;font-size:10px;padding:16px 0}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.chartwrap{height:360px}.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}.layout .card{height:100%}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">TITAN <span style="color:#fff">TRADING</span></div><div class="sub">HYBRID INTELLIGENCE TERMINAL</div></div><div class="status">● DEMO MODE</div></header>
+<main>
+<div class="notice">نسخة تجريبية مجانية — الأسعار والشموع والإشارات هنا محاكاة وليست بيانات Vantage مباشرة. لا تستخدمها لاتخاذ قرار تداول حقيقي.</div>
+<div class="tabs">
+<button class="tab active" data-symbol="XAUUSD">XAUUSD</button><button class="tab" data-symbol="EURUSD">EURUSD</button><button class="tab" data-symbol="BTCUSD">BTCUSD</button>
+<span class="pill" style="align-self:center">M5</span>
+</div>
+
+<section id="dashboard" class="page active">
+<div class="grid">
+<div class="card"><div class="label">الرصيد الافتراضي</div><div class="metric" id="balance">$100.00</div><div class="small muted">USD • Demo equity</div></div>
+<div class="card"><div class="label">السعر التجريبي</div><div class="metric" id="price">2,350.00</div><div class="small positive" id="change">+0.00%</div></div>
+<div class="card"><div class="label">إجمالي الصفقات</div><div class="metric" id="totalTrades">0</div><div class="small muted">محاكاة</div></div>
+<div class="card"><div class="label">وصلت TP1</div><div class="metric positive" id="tp1Count">0</div><div class="small muted">صفقات حققت الهدف الأول</div></div>
+</div>
+<div class="layout">
+<div class="card"><div class="row between"><h3>مخطط السوق</h3><span class="pill">LIVE SIMULATION</span></div><div class="chartwrap"><canvas id="chart"></canvas></div><div class="row between small muted" style="margin-top:8px"><span id="symbolLabel">XAUUSD • M5</span><span>شموع اصطناعية</span></div></div>
+<div class="card"><h3>قرار TITAN HYBRID</h3><div id="signal" class="signal wait"><strong>WAIT</strong><div class="small" style="margin-top:5px">بانتظار توافق المحركات</div></div><div style="margin-top:12px"><div class="engine"><span>Trend Engine</span><span id="trendState" class="pill">محايد</span></div><div class="engine"><span>Structure Engine</span><span id="structureState" class="pill">محايد</span></div><div class="engine"><span>Momentum Engine</span><span id="momentumState" class="pill">محايد</span></div><div class="engine"><span>Volatility Engine</span><span id="volState" class="pill">طبيعي</span></div><div class="engine"><span>درجة التوافق</span><b id="score">0/100</b></div></div></div>
+</div>
+<div class="card"><h3>آخر الصفقات التجريبية</h3><div id="recentTrades" class="muted small">لا توجد صفقات بعد.</div></div>
+</section>
+
+<section id="analysis" class="page">
+<div class="card"><h3>محركات التحليل</h3><p class="small muted">هذه مؤشرات أولية توضيحية على بيانات اصطناعية. ستُستبدل بخوارزميات موثقة بعد ربط مصدر بيانات موثوق.</p><div id="enginesList"></div></div>
+<div class="card"><h3>مستويات الصفقة الافتراضية</h3><div class="grid"><div><div class="label">Entry</div><div class="metric" id="entry">—</div></div><div><div class="label">Stop Loss</div><div class="metric negative" id="sl">—</div></div><div><div class="label">TP1</div><div class="metric positive" id="tp1">—</div></div><div><div class="label">TP2 / TP3</div><div class="metric positive" id="tp23">—</div></div></div></div>
+</section>
+
+<section id="risk" class="page">
+<div class="card"><h3>حاسبة إدارة المخاطر</h3><div class="field">الرصيد الافتراضي بالدولار</div><input id="capital" type="number" value="100" min="1" step="1"><div class="field">نسبة المخاطرة %</div><input id="riskPct" type="number" value="1" min="0.1" max="5" step="0.1"><div class="field">مسافة وقف الخسارة بالنقاط السعرية</div><input id="stopDistance" type="number" value="3" min="0.01" step="0.01"><div class="field">قيمة النقطة لكل 1 لوت بالدولار (أدخلها حسب مواصفات عقد وسيطك)</div><input id="pointValue" type="number" value="100" min="0.01" step="0.01"><button class="primary" id="calcRisk">احسب حجم اللوت</button><div class="grid" style="margin-top:14px"><div class="card"><div class="label">مبلغ المخاطرة</div><div class="metric" id="riskAmount">$1.00</div></div><div class="card"><div class="label">حجم اللوت المحسوب</div><div class="metric" id="lotSize">0.01</div></div></div><p class="small muted">الحجم تقديري؛ تحقق من حجم العقد وقيمة النقطة والحد الأدنى/خطوة اللوت لدى Vantage قبل أي تداول.</p></div>
+<div class="card"><h3>قواعد TITAN</h3><div class="engine"><span>الحد الأدنى للوت</span><b>0.01</b></div><div class="engine"><span>المخاطرة الافتراضية</span><b>1%</b></div><div class="engine"><span>التنفيذ الحقيقي</span><span class="pill">معطل</span></div></div>
+</section>
+
+<section id="portfolio" class="page">
+<div class="grid"><div class="card"><div class="label">الرصيد الابتدائي</div><div class="metric">$100.00</div></div><div class="card"><div class="label">الخسائر قبل TP1</div><div class="metric negative" id="lossCount">0</div></div><div class="card"><div class="label">وصلت TP1</div><div class="metric positive" id="portfolioTP1">0</div></div><div class="card"><div class="label">وصلت TP2</div><div class="metric" id="tp2Count">0</div></div></div>
+<div class="card"><h3>سجل الصفقات</h3><div id="tradeHistory" class="muted small">السجل فارغ.</div><button class="secondary" id="resetDemo" style="margin-top:14px">إعادة ضبط المحاكاة</button></div>
+</section>
+<div class="footer">TITAN TRADING • ZERO COST PROTOTYPE • NOT FINANCIAL ADVICE</div>
+</main>
+<nav>
+<button class="active" data-page="dashboard"><b>⌂</b>الرئيسية</button><button data-page="analysis"><b>⌁</b>التحليل</button><button data-page="risk"><b>◈</b>المخاطر</button><button data-page="portfolio"><b>▤</b>المحفظة</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+let symbol='XAUUSD', base=2350, price=2350, candles=[], trades=[], balance=100, lastSignal='WAIT';
+function rand(n){return (Math.random()-.5)*n}
+function seed(){candles=[];let p=base;for(let i=0;i<65;i++){let o=p,c=o+rand(2.4),h=Math.max(o,c)+Math.random()*1.1,l=Math.min(o,c)-Math.random()*1.1;candles.push({o,h,l,c});p=c}price=p}
+function draw(){
+ const canvas=$('chart'), rect=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+ canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+ const w=rect.width,h=rect.height, pad=12, vals=candles.flatMap(x=>[x.h,x.l]), min=Math.min(...vals)-1,max=Math.max(...vals)+1;
+ const y=v=>pad+(max-v)/(max-min)*(h-2*pad), step=(w-2*pad)/candles.length, cw=Math.max(2,step*.56);
+ ctx.strokeStyle='#202a36';ctx.lineWidth=1;for(let i=1;i<5;i++){let yy=pad+(h-2*pad)*i/5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke()}
+ candles.forEach((c,i)=>{let x=pad+i*step+step/2,up=c.c>=c.o;ctx.strokeStyle=up?'#32c48d':'#ff6675';ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(x,y(c.h));ctx.lineTo(x,y(c.l));ctx.stroke();let top=y(Math.max(c.o,c.c)),bot=y(Math.min(c.o,c.c));ctx.fillRect(x-cw/2,top,cw,Math.max(1,bot-top))});
+ ctx.fillStyle='#d8ad4c';ctx.font='10px sans-serif';ctx.fillText(price.toFixed(2),w-58,14);
+}
+function analyze(){
+ const closes=candles.map(c=>c.c), fast=closes.slice(-8).reduce((a,b)=>a+b,0)/8, slow=closes.slice(-21).reduce((a,b)=>a+b,0)/21;
+ const trend=fast>slow?'صاعد':fast<slow?'هابط':'محايد', momentum=closes.at(-1)>closes.at(-5)?'إيجابي':'سلبي';
+ const recentHigh=Math.max(...candles.slice(-10).map(c=>c.h)),recentLow=Math.min(...candles.slice(-10).map(c=>c.l));
+ const structure=price>recentHigh?'اختراق صاعد':price<recentLow?'كسر هابط':'داخل النطاق';
+ let score=0,dir='WAIT';if(trend==='صاعد')score+=35;if(trend==='هابط')score+=35;if(momentum==='إيجابي'&&trend==='صاعد')score+=25;if(momentum==='سلبي'&&trend==='هابط')score+=25;if(structure==='اختراق صاعد'&&trend==='صاعد')score+=25;if(structure==='كسر هابط'&&trend==='هابط')score+=25;
+ if(score>=60)dir=trend==='صاعد'?'BUY':'SELL';
+ $('trendState').textContent=trend;$('structureState').textContent=structure;$('momentumState').textContent=momentum;$('volState').textContent='محاكاة';$('score').textContent=score+'/100';
+ const box=$('signal');box.className='signal '+(dir==='BUY'?'buy':dir==='SELL'?'sell':'wait');box.innerHTML='<strong>'+dir+'</strong><div class="small" style="margin-top:5px">'+(dir==='WAIT'?'لا يوجد توافق كافٍ':'إشارة تجريبية غير قابلة للتنفيذ')+'</div>';
+ lastSignal=dir;
+ const slDist=2.5, sign=dir==='BUY'?1:-1;
+ $('entry').textContent=dir==='WAIT'?'—':price.toFixed(2);$('sl').textContent=dir==='WAIT'?'—':(price-sign*slDist).toFixed(2);$('tp1').textContent=dir==='WAIT'?'—':(price+sign*2.5).toFixed(2);$('tp23').textContent=dir==='WAIT'?'—':(price+sign*5).toFixed(2)+' / '+(price+sign*7.5).toFixed(2);
+ $('enginesList').innerHTML=[['Trend Engine',trend],['Structure Engine',structure],['Momentum Engine',momentum],['Liquidity Engine','غير مفعّل في النموذج'],['FVG Engine','غير مفعّل في النموذج'],['Fibonacci Engine','غير مفعّل في النموذج'],['Risk Engine','حساب مستقل']].map(x=>'<div class="engine"><span>'+x[0]+'</span><span class="pill">'+x[1]+'</span></div>').join('');
+}
+function update(){ $('price').textContent=price.toFixed(2);$('symbolLabel').textContent=symbol+' • M5';$('change').textContent=((price-base)/base*100).toFixed(2)+'%';$('change').className='small '+(price>=base?'positive':'negative');$('balance').textContent='$'+balance.toFixed(2);$('totalTrades').textContent=trades.length;$('tp1Count').textContent=trades.filter(t=>t.result==='TP1'||t.result==='TP2'||t.result==='TP3').length;$('portfolioTP1').textContent=$('tp1Count').textContent;$('tp2Count').textContent=trades.filter(t=>t.result==='TP2'||t.result==='TP3').length;$('lossCount').textContent=trades.filter(t=>t.result==='SL').length;renderTrades();draw();analyze()}
+function renderTrades(){let html=trades.slice().reverse().map(t=>'<div class="trade row between"><span>'+t.symbol+' • '+t.side+'<br><span class="muted">'+t.time+'</span></span><b class="'+(t.result==='SL'?'negative':'positive')+'">'+t.result+'</b></div>').join('');$('recentTrades').innerHTML=html||'لا توجد صفقات بعد.';$('tradeHistory').innerHTML=html||'السجل فارغ.'}
+function tick(){let prev=price, next=price+rand(symbol==='XAUUSD'?1.5:.0015);let o=prev,c=next;candles.push({o,h:Math.max(o,c)+Math.random()*.4,l:Math.min(o,c)-Math.random()*.4,c});if(candles.length>65)candles.shift();price=next;update()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');symbol=b.dataset.symbol;base=symbol==='XAUUSD'?2350:symbol==='EURUSD'?1.08:65000;price=base;seed();update()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('section.page').forEach(x=>x.classList.remove('active'));$(b.dataset.page).classList.add('active')});
+$('calcRisk').onclick=()=>{let cap=+$('capital').value,pct=+$('riskPct').value,dist=+$('stopDistance').value,pv=+$('pointValue').value;let risk=cap*pct/100,lot=Math.max(.01,Math.floor((risk/(dist*pv))/.01)*.01);$('riskAmount').textContent='$'+risk.toFixed(2);$('lotSize').textContent=lot.toFixed(2);balance=cap;$('balance').textContent='$'+balance.toFixed(2)};
+$('resetDemo').onclick=()=>{trades=[];balance=100;$('capital').value=100;update()};
+window.addEventListener('resize',draw);seed();update();setInterval(tick,1800);
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

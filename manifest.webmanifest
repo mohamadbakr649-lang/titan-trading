@@ -1,0 +1,10 @@
+{
+  "name": "TITAN TRADING",
+  "short_name": "TITAN",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "description": "TITAN TRADING hybrid analysis prototype",
+  "icons": []
+}
